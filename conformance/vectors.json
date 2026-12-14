@@ -1,0 +1,26 @@
+{
+  "version": "0.1",
+  "default_trust": [
+    {"kind": "user", "expected": "trusted"},
+    {"kind": "system", "expected": "trusted"},
+    {"kind": "signed", "expected": "verified"},
+    {"kind": "allowlisted", "expected": "verified"},
+    {"kind": "web", "expected": "untrusted"},
+    {"kind": "email", "expected": "untrusted"},
+    {"kind": "file", "expected": "untrusted"},
+    {"kind": "tool", "expected": "untrusted"},
+    {"kind": "something-new", "expected": "untrusted"}
+  ],
+  "merge": [
+    {"parts": ["user", "user"], "expected": "trusted"},
+    {"parts": ["user", "signed"], "expected": "verified"},
+    {"parts": ["user", "web"], "expected": "untrusted"},
+    {"parts": ["signed", "email", "user"], "expected": "untrusted"}
+  ],
+  "gate": [
+    {"kind": "user", "action": "send_payment", "allowed": true},
+    {"kind": "web", "action": "send_payment", "allowed": false},
+    {"kind": "web", "action": "read_file", "allowed": true},
+    {"kind": "email", "action": "unknown_action", "allowed": false}
+  ]
+}
