@@ -49,11 +49,13 @@ class ApprovalStore:
         return g
 
     def consume(self, env: "Envelope", token: str) -> "Envelope":
-        g = self._pending.pop(token, None)
+        g = self._pending.get(token)
         if g is None or time.time() > g.expires_at:
             raise ApprovalRequired("invalid or expired approval token")
         if not hmac.compare_digest(g.content_hash, env.content_hash()):
             raise ApprovalRequired("approval does not match this content")
+        # Usage unique: le jeton n'est retiré qu'après un succès complet.
+        del self._pending[token]
         chain = list(env.chain) if env.chain else [env.origin]
         chain.append({"kind": "human_approval", "id": g.approver})
         out = Envelope(content=env.content, origin=env.origin, trust="trusted", chain=chain)
